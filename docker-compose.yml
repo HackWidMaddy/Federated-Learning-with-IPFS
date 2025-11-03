@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  ipfs:
+    image: ipfs/go-ipfs:latest
+    container_name: ipfs_node
+    ports:
+      - "4001:4001"   # Swarm port
+      - "5001:5001"   # API port
+      - "8080:8080"   # Gateway port
+    volumes:
+      - ./ipfs_data:/data/ipfs
+      - ./ipfs_staging:/data/ipfs_staging
+    environment:
+      - IPFS_PROFILE=server
+    command: daemon --migrate=true --enable-gc=true
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5001/api/v0/version"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
